@@ -115,7 +115,7 @@ static void note_miss(const char *p)
     miss_bits[i] |= (uint8_t)bit;
     if (miss_bits[i] == 3) {
         miss_bits[i] |= 4;
-        if (miss_logged < 40) { miss_logged++; sm_log("MISSING game file: %s (not in res_960x640/ nor res/)\n", k); }
+        if (miss_logged < 40) { miss_logged++; sm_log("MISSING game file: %s (last path tried: %s)\n", k, p); }
     }
 }
 

@@ -152,6 +152,22 @@ int main(void)
     logf_ = fopen(DATA_DIR "/log.txt", "w");
     { FILE *v = fopen(DATA_DIR "/verbose.txt", "r"); if (v) { fclose(v); sm_verbose = 1; } }
     sm_log("Spy Mouse HD / PS Vita loader\n");
+    {   /* where the game data really is: the usual support problem is one folder level too many or too few */
+        static const char *const dirs[] = { DATA_DIR, DATA_DIR "/files", DATA_DIR "/files/res", DATA_DIR "/files/res_960x640", DATA_DIR "/assets" };
+        for (int k = 0; k < 5; k++) {
+            DIR *dp = opendir(dirs[k]);
+            if (!dp) { sm_log("data: %s does not exist\n", dirs[k]); continue; }
+            char line[300]; int len = 0, n = 0; line[0] = 0;
+            struct dirent *de;
+            while ((de = readdir(dp))) {
+                if (de->d_name[0] == '.') continue;
+                n++;
+                if (len < 260) len += snprintf(line + len, sizeof line - len, "%s ", de->d_name);
+            }
+            closedir(dp);
+            sm_log("data: %s has %d entries: %s\n", dirs[k], n, line);
+        }
+    }
     /* opt-in: stat-ing all 5000+ files on the memory card takes about a minute; create ux0:data/spymouse/check.txt to run it */
     { FILE *c = fopen(DATA_DIR "/check.txt", "r");
       if (c) { fclose(c); int nf = 0, nz = 0; scan_dir(DATA_DIR "/files", &nf, &nz); sm_log("data check: %d files under files/, %d zero-byte\n", nf, nz); } }

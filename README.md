@@ -70,6 +70,19 @@ adb pull /sdcard/Android/data/com.ea.spymouse_row/files ./spymouse_files
 `ux0:data/spymouse/log.txt` is written on every run; send it with bug reports. If the game closes right away the last lines of that
 file say why (missing or wrong `libSpyMouse.so`, kubridge not installed ...).
 
+## Black screen? Read `log.txt`
+
+A black screen with the sound running usually means the game cannot find its data. The log tells you:
+
+- `data: ux0:data/spymouse/files has N entries: ...` lists what is really in the data folders. It must show `res`, `res_960x640` and
+  `Downloaded.indicate` directly inside `files/` (not `files/files/...` or `files/com.ea.spymouse_row/...`), and `res_960x640` should
+  contain folders such as `sprites` and `ui`.
+- `MISSING game file: ...` lines name files the game looked for in both `res_960x640/` and `res/` and did not find.
+- Thousands of "cached misses" in the `frame 0` line together with `read 0 KB` and `0 texture uploads` means nothing was found at all.
+- `MISSING ux0:data/spymouse/...` at the end of the log means the loader refused to start (see the message).
+
+Typical fixes: copy the folder contents again with a file manager that checks the copy, and make sure there is no extra folder level.
+
 ## Controls
 
 Touch screen (front panel), like the Android version. Tap, drag and swipe on the 960x544 screen.
